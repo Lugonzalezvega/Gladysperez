@@ -32,12 +32,22 @@ const ESPERA_MAX = 300_000;
 const TAM_PAGINA = 1000;
 
 /** Fila con todas las columnas: las que falten toman su valor por defecto. */
+const ETAPA_ANTIGUA: Record<string, string> = {
+  'Solo quiere información': 'Contactado',
+  'Cita más adelante': 'Contactado',
+  'No le interesa': 'Contactado',
+  'Oferta Enviada': 'Reserva Enviada',
+  Cerrado: 'Venta Realizada',
+};
+
 function completar<T extends Tabla>(tabla: T, fila: Record<string, unknown>): FilasPorTabla[T] {
   const base = valoresPorDefecto(tabla);
   const llena: Record<string, unknown> = { ...base };
   for (const [k, v] of Object.entries(fila)) if (v !== undefined) llena[k] = v;
   // Los textos nunca quedan en null (la base de datos tampoco lo permite).
   for (const [k, v] of Object.entries(base)) if (typeof v === 'string' && llena[k] == null) llena[k] = v;
+  // Copias guardadas en el teléfono con nombres de etapa antiguos.
+  if (tabla === 'clients' && typeof llena.etapa === 'string' && ETAPA_ANTIGUA[llena.etapa]) llena.etapa = ETAPA_ANTIGUA[llena.etapa];
   return soloColumnas(tabla, llena);
 }
 

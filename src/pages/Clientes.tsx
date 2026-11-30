@@ -1,12 +1,11 @@
 import { useMemo, useState, type DragEvent, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { MessageCircle, Pencil, Phone, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useTabla } from '../data/hooks.ts';
 import { almacen } from '../data/store.ts';
 import { ETAPAS, INTERESES } from '../lib/constantes.ts';
 import { formatoDinero, hoyISO, sinTildes } from '../lib/texto.ts';
 import { normalizarTelefono, telefonoBonito } from '../lib/telefono.ts';
-import { enlaceWhatsApp, textoSeguimiento } from '../lib/whatsapp.ts';
+import { CitaCliente, ObservacionGladys } from '../components/DetalleCliente.tsx';
 import type { Cliente, Etapa, Interes } from '../lib/tipos.ts';
 import { Aviso, BotonesLlamada, Campo, Modal, numeroDe, Titulo, Vacio } from '../components/ui.tsx';
 import { avanceEmbudo, EmbudoCliente } from '../components/EmbudoCliente.tsx';
@@ -138,23 +137,8 @@ function TarjetaCliente({ c, alEditar }: { c: Cliente; alEditar: () => void }) {
           <EmbudoCliente c={c} />
         </div>
       </details>
-      <div className="grid grid-cols-3 gap-2">
-        <a className="btn-secundario !min-h-[38px] !px-2" href={c.telefono ? `tel:+${c.telefono}` : undefined} aria-label="Llamar" aria-disabled={!c.telefono}>
-          <Phone className="h-4 w-4" />
-        </a>
-        <a
-          className="btn-whatsapp !min-h-[38px] !px-2"
-          href={enlaceWhatsApp(c.telefono, textoSeguimiento(c))}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="WhatsApp de seguimiento"
-        >
-          <MessageCircle className="h-4 w-4" />
-        </a>
-        <Link className="btn-secundario !min-h-[38px] !px-2" to={`/matching?cliente=${c.id}`} aria-label="Ver propiedades que hacen juego">
-          <Sparkles className="h-4 w-4" />
-        </Link>
-      </div>
+      <ObservacionGladys c={c} />
+      {c.etapa === 'Cita Agendada' && <CitaCliente c={c} />}
       {/* Selector de etapa para celular (donde arrastrar es incómodo) */}
       <select
         className="campo !py-1.5 !text-sm"
@@ -172,11 +156,8 @@ const COLOR_ETAPA: Record<Etapa, string> = {
   Nuevo: 'border-t-sky-500',
   Contactado: 'border-t-violet-500',
   'Cita Agendada': 'border-t-amber-500',
-  'Oferta Enviada': 'border-t-orange-500',
-  'Solo quiere información': 'border-t-cyan-500',
-  'Cita más adelante': 'border-t-yellow-400',
-  'No le interesa': 'border-t-stone-500',
-  Cerrado: 'border-t-emerald-600',
+  'Reserva Enviada': 'border-t-orange-500',
+  'Venta Realizada': 'border-t-emerald-600',
 };
 
 export function Clientes() {

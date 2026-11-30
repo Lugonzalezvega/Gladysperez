@@ -10,10 +10,8 @@ import { Layout } from './components/Layout.tsx';
 import { ActualizarApp } from './components/ActualizarApp.tsx';
 import { Login } from './pages/Login.tsx';
 import { SinConfiguracion } from './pages/SinConfiguracion.tsx';
-import { Resumen } from './pages/Resumen.tsx';
 import { Inventario } from './pages/Inventario.tsx';
 import { Clientes } from './pages/Clientes.tsx';
-import { Matching } from './pages/Matching.tsx';
 import { Agenda } from './pages/Agenda.tsx';
 import { Ajustes } from './pages/Ajustes.tsx';
 import { Indicadores } from './pages/Indicadores.tsx';
@@ -64,10 +62,9 @@ export default function App() {
         <HashRouter>
           <Routes>
             <Route element={<Layout />}>
-              <Route index element={<Resumen />} />
+              <Route index element={<Navigate to="/clientes" replace />} />
               <Route path="inventario" element={<Inventario />} />
               <Route path="clientes" element={<Clientes />} />
-              <Route path="matching" element={<Matching />} />
               <Route path="agenda" element={<Agenda />} />
               <Route path="embudo" element={<Indicadores />} />
               <Route

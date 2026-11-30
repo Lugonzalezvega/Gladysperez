@@ -12,12 +12,9 @@ export type Interes =
 export type Etapa =
   | 'Nuevo'
   | 'Contactado'
-  | 'Solo quiere información'
-  | 'Cita más adelante'
   | 'Cita Agendada'
-  | 'Oferta Enviada'
-  | 'Cerrado'
-  | 'No le interesa';
+  | 'Reserva Enviada'
+  | 'Venta Realizada';
 export type Llamo = 'si' | 'no' | null;
 export type SiNo = 'si' | 'no' | null;
 export type Oferta = 'verbal' | 'escrita' | 'no' | null;
@@ -75,6 +72,8 @@ export interface Cliente extends Base {
   oferta: Oferta;
   oferta_en: string | null;
   oferta_monto: number | null;
+  observacion_gladys: string;
+  cita_en: string | null; // fecha y hora de la cita (ISO)
 }
 
 export interface Tarea extends Base {

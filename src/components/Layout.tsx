@@ -1,14 +1,12 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { CalendarDays, Cloud, CloudOff, Filter, Home, LayoutDashboard, Loader2, LogOut, Settings, Sparkles, Users } from 'lucide-react';
+import { CalendarDays, Cloud, CloudOff, Filter, Home, Loader2, LogOut, Settings, Users } from 'lucide-react';
 import { almacen } from '../data/store.ts';
 import { supabase } from '../data/supabase.ts';
 import { useSync } from '../data/hooks.ts';
 
 const SECCIONES = [
-  { a: '/', texto: 'Resumen', icono: LayoutDashboard },
   { a: '/inventario', texto: 'Inventario', icono: Home },
   { a: '/clientes', texto: 'Clientes', icono: Users },
-  { a: '/matching', texto: 'Matching', icono: Sparkles },
   { a: '/agenda', texto: 'Agenda', icono: CalendarDays },
   { a: '/embudo', texto: 'Dashboard', icono: Filter },
   { a: '/ajustes', texto: 'Ajustes', icono: Settings, soloAdmin: true },

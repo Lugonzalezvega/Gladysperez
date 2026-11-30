@@ -12,6 +12,7 @@ function lead(c: Partial<Cliente>): Cliente {
     propiedad_interes: 'Casa Tumbaco', fuente: 'Facebook - Ángulo: Ubicación', fecha_lead: '2026-11-10',
     respondio: null, respondio_en: null, agendo: null, agendo_en: null, asistio: null, asistio_en: null,
     seguimiento: null, seguimiento_en: null, oferta: null, oferta_en: null, oferta_monto: null,
+    observacion_gladys: '', cita_en: null,
     ...c,
   };
 }
@@ -89,18 +90,15 @@ describe('marcar pasos', () => {
       asistio: 'si', asistio_en: ahora, respondio: 'si', respondio_en: ahora, agendo: 'si', agendo_en: ahora, etapa: 'Cita Agendada',
     });
   });
-  it('una oferta verbal lleva a "Oferta Enviada" sin retroceder etapas', () => {
+  it('una oferta verbal lleva a "Reserva Enviada" sin retroceder etapas', () => {
     expect(cambiosPaso(lead({ respondio: 'si', agendo: 'si', asistio: 'si', etapa: 'Cita Agendada' }), 'oferta', 'verbal', ahora)).toEqual({
-      oferta: 'verbal', oferta_en: ahora, etapa: 'Oferta Enviada',
+      oferta: 'verbal', oferta_en: ahora, etapa: 'Reserva Enviada',
     });
-    expect(cambiosPaso(lead({ etapa: 'Cerrado', respondio: 'si' }), 'respondio', 'si', ahora)).toEqual({ respondio: 'si', respondio_en: ahora });
+    expect(cambiosPaso(lead({ etapa: 'Venta Realizada', respondio: 'si' }), 'respondio', 'si', ahora)).toEqual({ respondio: 'si', respondio_en: ahora });
   });
-  it('las etapas "Solo quiere información", "Cita más adelante" y "No le interesa" avanzan al agendar', () => {
-    for (const etapa of ['Solo quiere información', 'Cita más adelante', 'No le interesa'] as const) {
-      expect(cambiosPaso(lead({ etapa, respondio: 'si' }), 'agendo', 'si', ahora).etapa).toBe('Cita Agendada');
-    }
-    expect(cambiosPaso(lead({ etapa: 'No le interesa' }), 'respondio', 'si', ahora).etapa).toBe('Contactado');
-    expect(cambiosPaso(lead({ etapa: 'Solo quiere información' }), 'respondio', 'si', ahora).etapa).toBeUndefined();
+  it('un cliente Contactado pasa a "Cita Agendada" al agendar', () => {
+    expect(cambiosPaso(lead({ etapa: 'Contactado', respondio: 'si' }), 'agendo', 'si', ahora).etapa).toBe('Cita Agendada');
+    expect(cambiosPaso(lead({ etapa: 'Contactado' }), 'respondio', 'si', ahora).etapa).toBeUndefined();
   });
   it('un "no" o borrar no toca otros pasos', () => {
     expect(cambiosPaso(lead({}), 'agendo', 'no', ahora)).toEqual({ agendo: 'no', agendo_en: ahora });
@@ -151,33 +149,29 @@ describe('periodo del informe', () => {
 });
 
 describe('el embudo usa la etapa del tablero', () => {
-  // Así quedó la hoja real de Gladys después de clasificar a todos.
+  // Así quedó la hoja real de Gladys (los 23 de etapas quitadas pasan a Contactado).
   const leads = [
     ...Array.from({ length: 17 }, () => lead({ etapa: 'Cita Agendada' })),
-    ...Array.from({ length: 10 }, () => lead({ etapa: 'Cita más adelante' })),
-    ...Array.from({ length: 8 }, () => lead({ etapa: 'Solo quiere información' })),
-    ...Array.from({ length: 5 }, () => lead({ etapa: 'No le interesa' })),
+    ...Array.from({ length: 23 }, () => lead({ etapa: 'Contactado' })),
   ];
 
   it('cuenta respuestas y citas según la etapa', () => {
     const [r, a, s] = calcularEmbudo(leads).pasos;
     expect(r).toMatchObject({ base_total: 40, si: 40, pct: 100 });
-    expect(a).toMatchObject({ base_total: 40, si: 17, no: 13, pendiente: 10, pct: 43 });
+    expect(a).toMatchObject({ base_total: 40, si: 17, no: 0, pendiente: 23, pct: 43 });
     expect(s).toMatchObject({ base_total: 17, si: 0, pendiente: 17 });
   });
 
   it('lo marcado a mano en el panel Embudo manda sobre la etapa', () => {
     expect(pasosEfectivos(lead({ etapa: 'Cita Agendada', agendo: 'no' })).agendo).toBe('no');
-    expect(pasosEfectivos(lead({ etapa: 'Oferta Enviada' }))).toMatchObject({ respondio: 'si', agendo: 'si', asistio: 'si', oferta: 'verbal' });
+    expect(pasosEfectivos(lead({ etapa: 'Reserva Enviada' }))).toMatchObject({ respondio: 'si', agendo: 'si', asistio: 'si', oferta: 'verbal' });
     expect(pasosEfectivos(lead({ etapa: 'Nuevo' }))).toMatchObject({ respondio: null, agendo: null });
   });
 
   it('resume cuántos hay en cada etapa', () => {
-    expect(porEtapa(leads, ['Nuevo', 'Cita Agendada', 'Cita más adelante', 'Solo quiere información', 'No le interesa'])).toEqual([
+    expect(porEtapa(leads, ['Nuevo', 'Contactado', 'Cita Agendada'])).toEqual([
+      { etapa: 'Contactado', total: 23 },
       { etapa: 'Cita Agendada', total: 17 },
-      { etapa: 'Cita más adelante', total: 10 },
-      { etapa: 'Solo quiere información', total: 8 },
-      { etapa: 'No le interesa', total: 5 },
     ]);
   });
 });

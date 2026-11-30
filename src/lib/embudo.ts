@@ -25,26 +25,25 @@ export const PASOS: DefinicionPaso[] = [
 const ORDEN: Paso[] = ['respondio', 'agendo', 'asistio'];
 
 // Lo que dice la etapa del tablero sobre cada paso del embudo.
-const RESPONDIO_SI: Etapa[] = ['Contactado', 'Solo quiere información', 'Cita más adelante', 'Cita Agendada', 'Oferta Enviada', 'Cerrado', 'No le interesa'];
-const AGENDO_SI: Etapa[] = ['Cita Agendada', 'Oferta Enviada', 'Cerrado'];
-const AGENDO_NO: Etapa[] = ['Solo quiere información', 'No le interesa'];
-const ASISTIO_SI: Etapa[] = ['Oferta Enviada', 'Cerrado'];
-const OFERTA_SI: Etapa[] = ['Oferta Enviada', 'Cerrado'];
+const RESPONDIO_SI: Etapa[] = ['Contactado', 'Cita Agendada', 'Reserva Enviada', 'Venta Realizada'];
+const AGENDO_SI: Etapa[] = ['Cita Agendada', 'Reserva Enviada', 'Venta Realizada'];
+const ASISTIO_SI: Etapa[] = ['Reserva Enviada', 'Venta Realizada'];
+const OFERTA_SI: Etapa[] = ['Reserva Enviada', 'Venta Realizada'];
 
 /**
  * Pasos del embudo de un lead. Lo marcado a mano en el panel "Embudo" manda;
  * lo que falte se deduce de la etapa del tablero. Ej.: un cliente en
- * "Cita Agendada" cuenta como que respondió y agendó; uno en "Solo quiere
- * información" respondió pero no agendó.
+ * "Cita Agendada" cuenta como que respondió y agendó; uno en "Reserva
+ * Enviada", además, como que asistió e hizo oferta.
  */
 export function pasosEfectivos(c: Pick<Cliente, Paso | 'etapa'>): Pick<Cliente, Paso> {
   const e = c.etapa;
   const asistio = c.asistio ?? (ASISTIO_SI.includes(e) ? 'si' : null);
   return {
     respondio: c.respondio ?? (RESPONDIO_SI.includes(e) ? 'si' : null),
-    agendo: c.agendo ?? (AGENDO_SI.includes(e) ? 'si' : AGENDO_NO.includes(e) ? 'no' : null),
+    agendo: c.agendo ?? (AGENDO_SI.includes(e) ? 'si' : null),
     asistio,
-    seguimiento: c.seguimiento ?? (e === 'No le interesa' && asistio === 'si' ? 'no' : null),
+    seguimiento: c.seguimiento ?? null,
     oferta: c.oferta ?? (OFERTA_SI.includes(e) ? 'verbal' : null),
   };
 }
@@ -85,12 +84,10 @@ export function cambiosPaso(
       cambios[`${p}_en`] = ahora;
     }
   }
-  // "No le interesa" queda por debajo de todo: si luego avanza en el embudo, la tarjeta se mueve.
   const rango: Record<Etapa, number> = {
-    'No le interesa': -1, Nuevo: 0, Contactado: 1, 'Solo quiere información': 1, 'Cita más adelante': 1,
-    'Cita Agendada': 2, 'Oferta Enviada': 3, Cerrado: 4,
+    Nuevo: 0, Contactado: 1, 'Cita Agendada': 2, 'Reserva Enviada': 3, 'Venta Realizada': 4,
   };
-  const objetivo: Etapa = paso === 'oferta' ? 'Oferta Enviada' : paso === 'respondio' ? 'Contactado' : 'Cita Agendada';
+  const objetivo: Etapa = paso === 'oferta' ? 'Reserva Enviada' : paso === 'respondio' ? 'Contactado' : 'Cita Agendada';
   if (rango[c.etapa] < rango[objetivo]) cambios.etapa = objetivo;
   return cambios as Partial<Cliente>;
 }

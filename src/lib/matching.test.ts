@@ -57,6 +57,8 @@ const cliente = (c: Partial<Cliente>): Cliente => ({
   oferta: null,
   oferta_en: null,
   oferta_monto: null,
+  observacion_gladys: '',
+  cita_en: null,
   ...c,
 });
 

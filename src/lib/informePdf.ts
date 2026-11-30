@@ -46,8 +46,6 @@ export function puntosClave(d: Pick<DatosInforme, 'embudo' | 'porPropiedad' | 'p
   }
   const [r, a] = e.pasos;
   if (a && a.base_total > 0 && a.si > 0) p.push(`${a.si} de ${a.base_total} leads que respondieron ya agendaron una cita (${pct(a.si, a.base_total)}).`);
-  const mas = d.porEtapa.find((x) => x.etapa === 'Cita más adelante');
-  if (mas) p.push(`${mas.total} ${mas.total === 1 ? 'lead quiere' : 'leads quieren'} la cita más adelante: son la oportunidad de seguimiento inmediata.`);
   if (r && r.pendiente > 0) p.push(`${r.pendiente} ${r.pendiente === 1 ? 'lead aún no tiene' : 'leads aún no tienen'} registrada su respuesta.`);
   return p.slice(0, 5);
 }
@@ -253,7 +251,7 @@ export function crearInformePdf(d: DatosInforme): jsPDF {
   fuente(7.5);
   const pie = doc.splitTextToSize(
     'Cómo se mide: cada lead cuenta según lo marcado en su panel "Embudo"; si no hay nada marcado, según su etapa en el tablero ' +
-      '(por ejemplo, "Cita Agendada" cuenta como que respondió y agendó; "Solo quiere información" como que respondió y no agendó). ' +
+      '(por ejemplo, "Cita Agendada" cuenta como que respondió y agendó; "Reserva Enviada", además, como que asistió e hizo oferta). ' +
       'Las ofertas incluyen las verbales. No se cuentan propietarios ni consignadores.',
     ANCHO,
   ) as string[];
